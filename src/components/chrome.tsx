@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { useDemo, useRooms, useUi, type View } from '../data/store'
 import { HUB } from '../data/seed'
-import { SCENARIOS, gel, getDemandTier, roundHalf } from '../data/pricing'
+import { gel, getDemandTier, roundHalf } from '../data/pricing'
 import { Glass } from './Glass'
 import { BrandMark, Check, LiveClock, Magnetic, fmtMult } from './ui'
 
@@ -289,7 +289,6 @@ export function ShortcutSheet() {
 
 /* ------------------------------------------------------------------ */
 export function Footer() {
-  const { tier, scenario } = useDemo()
   const rooms = useRooms()
   const { openDrawer, setShortcuts } = useUi()
   const quiet = rooms
@@ -324,7 +323,7 @@ export function Footer() {
         </div>
 
         <div className="titleblock" role="contentinfo">
-          <div className="tb tb--wide">
+          <div className="tb">
             <span className="t-label">Project</span>
             <span>StudyBlock — student-only study rooms</span>
           </div>
@@ -333,24 +332,10 @@ export function Footer() {
             <span>{HUB.address}</span>
           </div>
           <div className="tb">
-            <span className="t-label">Sheet</span>
-            <span>A-101 · Ground floor</span>
-          </div>
-          <div className="tb">
-            <span className="t-label">Scale</span>
-            <span>1:100</span>
-          </div>
-          <div className="tb">
             <span className="t-label">Hub time</span>
             <LiveClock />
           </div>
           <div className="tb">
-            <span className="t-label">Revision</span>
-            <span>
-              Live · {fmtMult(tier.multiplier)}x · {SCENARIOS[scenario.id].name.toLowerCase()}
-            </span>
-          </div>
-          <div className="tb tb--keys">
             <span className="t-label">Keys</span>
             <button
               className="linkish"
@@ -362,17 +347,8 @@ export function Footer() {
               Press <span className="kbd">?</span> for shortcuts
             </button>
           </div>
-          <div className="tb tb--north" aria-hidden="true">
-            <svg viewBox="-20 -20 40 40" width="40" height="40">
-              <circle r="16" fill="none" stroke="currentColor" strokeWidth="0.8" />
-              <path d="M0 -12 L5 8 L0 4 L-5 8 Z" fill="currentColor" />
-            </svg>
-          </div>
         </div>
-        <p className="foot__fine">
-          Verified UG students only — TSU, Ilia and TSMU next. Pilot: 2–3 revenue-shared rooms on Kostava St. Prototype with
-          seeded data; no payments are taken.
-        </p>
+        <p className="foot__fine">Verified students only. Prototype with seeded data — no payments are taken.</p>
       </div>
     </footer>
   )

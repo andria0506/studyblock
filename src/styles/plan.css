@@ -18,7 +18,7 @@
 .plan-note { font: 500 7.5px var(--font-mono); letter-spacing: 0.08em; fill: var(--ink-40); }
 .plan-area { font: 500 9px var(--font-mono); letter-spacing: 0.14em; fill: var(--ink-60); }
 
-.plan-walls, .plan-anno, .plan-common, .plan-cross, .room-dims { pointer-events: none; }
+.plan-walls, .plan-anno, .plan-common, .room-dims { pointer-events: none; }
 .plan-coffee { pointer-events: auto; cursor: pointer; }
 .plan-coffee:hover .fx-solid { fill: var(--ink); }
 
@@ -80,17 +80,6 @@
 .plan-anno .scale rect { fill: none; stroke: var(--ink); stroke-width: 1; }
 .plan-anno .scale rect.on { fill: var(--ink); }
 
-.plan-cross { opacity: 0; transition: opacity var(--t-micro) var(--ease-out); }
-.plan-cross line { stroke: var(--ink); stroke-width: 0.5; stroke-dasharray: 2 3; }
-.plan-cross text {
-  font: 500 8.5px var(--font-mono);
-  fill: var(--ink);
-  paint-order: stroke;
-  stroke: var(--paper);
-  stroke-width: 4px;
-}
-.plan--hero svg:hover { cursor: crosshair; }
-.plan--hero .plan-room { cursor: pointer; }
 
 /* easter egg — steam */
 .plan-steam path { fill: none; stroke: var(--ink-60); stroke-width: 1.2; stroke-linecap: round; opacity: 0; }
@@ -114,12 +103,6 @@
 }
 .plan--hero .plan-legend { padding-right: var(--pad-x); }
 .plan-legend span { display: inline-flex; align-items: center; gap: var(--s-2); }
-.plan-legend .plan-legend__hint { margin-left: auto; color: var(--ink-40); }
-.plan-legend .hint-touch { display: none; }
-@media (pointer: coarse) {
-  .plan-legend .hint-fine { display: none; }
-  .plan-legend .hint-touch { display: inline; }
-}
 .sw { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--ink-60); }
 .sw--free { background: var(--emerald-wash); }
 .sw--busy { background: var(--amber-wash) repeating-linear-gradient(-45deg, transparent 0 3px, var(--amber-line) 3px 4px); }
@@ -142,5 +125,4 @@
   .plan--hero .plan-anno .entry text { display: none; }
   .plan--hero .room-label .code { font-size: 19px; }
   .plan-legend { padding-left: 0; gap: var(--s-2) var(--s-4); }
-  .plan-cross { display: none; }
 }

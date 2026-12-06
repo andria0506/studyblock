@@ -3,6 +3,13 @@
 > Working title "StudyBlock". A student-only network of quiet pods and whiteboard rooms,
 > starting at **UG Kostava Hub**, 2 minutes from the University of Georgia, Tbilisi.
 
+> **Rev. 2 — calmer.** After review the UI was too busy, so I ran Muji's rule ("remove until it breaks")
+> again and kept the direction and the drawings. The hero now has one occupancy meter with the 40% and 75%
+> price thresholds marked, plus one price row (no perks row). The plan keeps one dimension chain and four area
+> labels, with no crosshair or hint text. Cards have three parts: the drawing, a single meta line with
+> equipment as quiet text, and the price. The footer title block has four cells. I also removed the hover zoom,
+> the extra pulses and the magnetic effect on every card.
+
 ---
 
 ## 1. Concept
@@ -202,8 +209,7 @@ It runs once per session and is skipped with reduced motion.
 
 1. **Plan ↔ list sync.** Hover a card and its room lights up on the plan with a drawn
    dimension callout (`4.2 × 3.1 m`). Hover or click a room on the plan to open booking.
-2. **Drafting cursor on the plan only.** A crosshair with live coordinates in meters
-   (`x 4.20 · y 2.85 m`). The normal cursor stays everywhere else.
+2. ~~Drafting cursor on the plan~~ *(removed in Rev. 2, too busy)*.
 3. **Odometer prices with a drawn strike-through** when the multiplier ≠ 1.0x.
 4. **Split-flap entry PIN** reveal on the confirmation.
 5. **Title-block footer**, like an architectural sheet: `Project StudyBlock · UG Kostava Hub ·

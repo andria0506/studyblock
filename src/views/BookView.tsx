@@ -5,47 +5,39 @@ import { GRID_ORDER, capacityLabel, zoneBadge } from '../data/seed'
 import { gel } from '../data/pricing'
 import { FloorPlan, IS_FIRST_LOAD } from '../components/plan/FloorPlan'
 import { RoomDrawing } from '../components/plan/RoomDrawing'
-import { LiveClock, Magnetic, Odometer, StatusPill, TierPill } from '../components/ui'
+import { LiveClock, Odometer, StatusPill, TierPill } from '../components/ui'
 import { PricingExplainer } from '../components/chrome'
 import { setDrawerOrigin } from '../components/BookingDrawer'
 
 type RoomInfo = ReturnType<typeof useRooms>[number]
 
-function OccupancyMeter({ label, value, tone }: { label: string; value: number; tone: string }) {
-  const ticks = 20
-  const on = Math.round((value / 100) * ticks)
-  return (
-    <div className="meter" data-tone={tone}>
-      <span className="t-label">{label}</span>
-      <span className="meter__value">
-        <Odometer value={String(value)} />
-        <span className="meter__unit">% full</span>
-      </span>
-      <span className="meter__ticks" role="meter" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
-        {Array.from({ length: ticks }, (_, i) => (
-          <i key={i} className={i < on ? 'on' : ''} style={{ transitionDelay: `${i * 14}ms` }} />
-        ))}
-      </span>
-    </div>
-  )
-}
-
 function StatusStrip() {
   const { scenario, tier } = useDemo()
   return (
-    <div className="strip">
-      <OccupancyMeter label="Quiet zone" value={scenario.quietZone} tone={tier.tone} />
-      <OccupancyMeter label="Overall hub" value={scenario.overall} tone={tier.tone} />
+    <div className="strip" data-tone={tier.tone}>
+      <div className="meter">
+        <span className="t-label">Hub right now</span>
+        <span className="meter__value">
+          <Odometer value={String(scenario.overall)} />
+          <span className="meter__unit">% full</span>
+        </span>
+        <span
+          className="meter__bar"
+          role="meter"
+          aria-valuenow={scenario.overall}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Hub occupancy"
+        >
+          <i style={{ transform: `scaleX(${scenario.overall / 100})` }} />
+          <b style={{ left: '40%' }} title="Above 40%: standard rate" />
+          <b style={{ left: '75%' }} title="Above 75%: peak rate" />
+        </span>
+      </div>
       <div className="strip__price">
-        <span className="t-label">Price right now</span>
         <TierPill tier={tier} />
         <PricingExplainer />
       </div>
-      <p className="strip__perks t-label">
-        <span>Free filter coffee &amp; tea</span>
-        <span>Gigabit Wi-Fi</span>
-        <span>Student-only</span>
-      </p>
     </div>
   )
 }
@@ -100,15 +92,13 @@ function RoomCard({ info, index }: { info: RoomInfo; index: number }) {
       exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.14 } }}
       transition={{ layout: { duration: 0.32, ease: [0.16, 1, 0.3, 1] } }}
     >
-      <header className="room-card__meta t-label">
-        <span className="room-card__code">{room.code}</span>
-        <span className={`zone zone--${room.type === 'Silent Solo Pod' ? 'silent' : 'team'}`}>{zoneBadge(room)}</span>
-        <span className="room-card__cap">{capacityLabel(room)}</span>
-      </header>
       <button className="room-card__drawing" onClick={(e) => open(e.currentTarget)} aria-hidden="true" tabIndex={-1}>
         <RoomDrawing room={room} status={status.kind} aspect={wide ? 1.3 : 1.5} />
       </button>
       <div className="room-card__body">
+        <p className="room-card__meta t-label">
+          {zoneBadge(room)} · {capacityLabel(room)}
+        </p>
         <h3 className="room-card__name t-title">{room.name}</h3>
         <StatusPill status={status} />
         {status.kind !== 'yours' && status.upcoming && (
@@ -117,23 +107,17 @@ function RoomCard({ info, index }: { info: RoomInfo; index: number }) {
             {String(status.upcoming.startMin % 60).padStart(2, '0')}
           </span>
         )}
-        <ul className="tags" aria-label="Equipment">
-          {room.amenities.slice(0, wide ? 5 : 4).map((a) => (
-            <li key={a}>{a}</li>
-          ))}
-        </ul>
+        <p className="room-card__kit t-small">{room.amenities.slice(0, 3).join(' · ')}</p>
       </div>
       <footer className="room-card__foot">
         <Price info={info} />
-        <Magnetic>
-          <button
-            className={`btn ${status.kind === 'free' ? 'btn--primary' : 'btn--outline'}`}
-            onClick={(e) => open(e.currentTarget)}
-          >
-            {status.kind === 'free' ? 'Book' : status.kind === 'busy' ? 'Book for later' : 'Book again'}
-            <span className="arrow">→</span>
-          </button>
-        </Magnetic>
+        <button
+          className={`btn ${status.kind === 'free' ? 'btn--primary' : 'btn--outline'}`}
+          onClick={(e) => open(e.currentTarget)}
+        >
+          {status.kind === 'free' ? 'Book' : status.kind === 'busy' ? 'Book later' : 'Book again'}
+          <span className="arrow">→</span>
+        </button>
       </footer>
     </motion.li>
   )
@@ -166,8 +150,6 @@ export function BookView() {
       <section className={`hero shell ${intro ? 'is-intro' : ''}`} aria-labelledby="hero-title">
         <div className="hero__copy">
           <p className="t-label hero__eyebrow">
-            <span>A-101</span>
-            <span>Ground floor</span>
             <span>Kostava St</span>
             <span>Live <LiveClock /></span>
           </p>
@@ -181,10 +163,7 @@ export function BookView() {
               <span className="line"><span style={{ '--i': 1 } as React.CSSProperties}>right now</span></span>
             </span>
           </h1>
-          <p className="hero__sub">
-            of 6 at UG Kostava Hub, two minutes from campus. Dead-silent pods, duo booths and whiteboard rooms for verified
-            students. Coffee and tea are on us.
-          </p>
+          <p className="hero__sub">of 6 at UG Kostava Hub, two minutes from campus. Coffee and tea are on us.</p>
           <StatusStrip />
         </div>
         <div className="hero__plan">
@@ -205,10 +184,6 @@ export function BookView() {
               )
             })}
           </div>
-          <p className="rail__meta t-label">
-            Showing {visible.length} of {rooms.length}
-            <span className="kbd-hint"> · <span className="kbd">F</span> to cycle</span>
-          </p>
         </div>
 
         <motion.ul className="room-grid" layout>

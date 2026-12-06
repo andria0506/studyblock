@@ -37,7 +37,6 @@ export function FloorPlan({ variant, intro = false }: { variant: 'hero' | 'board
   const { hovered, setHovered } = useHover()
   const { openDrawer, toast } = useUi()
   const svgRef = useRef<SVGSVGElement>(null)
-  const crossRef = useRef<SVGGElement>(null)
   const coffee = useRef<number[]>([])
   const [brew, setBrew] = useState(0)
 
@@ -59,27 +58,6 @@ export function FloorPlan({ variant, intro = false }: { variant: 'hero' | 'board
     return () => ctx.revert()
   }, [intro])
 
-  const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    const g = crossRef.current
-    const svg = svgRef.current
-    if (!g || !svg || e.pointerType !== 'mouse') return
-    const ctm = svg.getScreenCTM()
-    if (!ctm) return
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse())
-    const inside = p.x >= 0 && p.x <= 760 && p.y >= 0 && p.y <= 480
-    g.style.opacity = inside ? '1' : '0'
-    if (!inside) return
-    const [v, hz, t] = g.children as unknown as [SVGLineElement, SVGLineElement, SVGTextElement]
-    v.setAttribute('x1', String(p.x))
-    v.setAttribute('x2', String(p.x))
-    hz.setAttribute('y1', String(p.y))
-    hz.setAttribute('y2', String(p.y))
-    const flip = p.x > 640
-    t.setAttribute('x', String(p.x + (flip ? -10 : 10)))
-    t.setAttribute('y', String(p.y - 10))
-    t.setAttribute('text-anchor', flip ? 'end' : 'start')
-    t.textContent = `x ${(p.x / 40).toFixed(2)} · y ${(p.y / 40).toFixed(2)} m`
-  }
 
   const onCoffee = () => {
     const now = performance.now()
@@ -98,10 +76,6 @@ export function FloorPlan({ variant, intro = false }: { variant: 'hero' | 'board
         viewBox={`${VIEWBOX.x} ${VIEWBOX.y} ${VIEWBOX.w} ${VIEWBOX.h}`}
         role="group"
         aria-label="Live floor plan of UG Kostava Hub. Select a room to book it."
-        onPointerMove={onMove}
-        onPointerLeave={() => {
-          if (crossRef.current) crossRef.current.style.opacity = '0'
-        }}
       >
         <g className="plan-rooms">
           {rooms.map(({ room, status, hourly, covered }) => {
@@ -153,21 +127,12 @@ export function FloorPlan({ variant, intro = false }: { variant: 'hero' | 'board
         <CommonAreas onCoffee={onCoffee} brew={brew} />
         <Walls />
         <Annotations />
-        <g ref={crossRef} className="plan-cross" aria-hidden="true">
-          <line x1={0} y1={-6} x2={0} y2={486} />
-          <line x1={-6} y1={0} x2={766} y2={0} />
-          <text />
-        </g>
       </svg>
       {variant === 'hero' && (
         <figcaption className="plan-legend t-label">
           <span><i className="sw sw--free" /> Free now</span>
           <span><i className="sw sw--busy" /> Busy</span>
           <span><i className="sw sw--yours" /> Yours</span>
-          <span className="plan-legend__hint">
-            <span className="hint-fine">Hover to measure · click a room to book</span>
-            <span className="hint-touch">Tap a room to book</span>
-          </span>
         </figcaption>
       )}
     </figure>

@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { dayLabel, useDemo, useNowMin, useRooms, useUi, type Booking } from '../data/store'
 import { HUB, roomById } from '../data/seed'
-import { ADDONS, CRUNCH_PASS_GEL, fmtMin, gel, liveHourly } from '../data/pricing'
-import { RoomDrawing } from '../components/plan/RoomDrawing'
+import { ADDONS, CRUNCH_PASS_GEL, fmtMin, gel } from '../data/pricing'
 import { SplitFlap, Toggle, fmtMult } from '../components/ui'
 import { setDrawerOrigin } from '../components/BookingDrawer'
 
@@ -52,12 +51,15 @@ function BookingCard({ b, fresh }: { b: Booking; fresh: boolean }) {
             <dd className="tnum">
               {dayLabel(b.dayOffset)} · {fmtMin(b.startMin)}–{fmtMin(b.endMin)}
               {b.duration === 'day' ? ' · full day' : b.duration === 'late' ? ' · late-night' : ''}
+              {b.repeatWeekly ? ` · every ${dayLabel(b.dayOffset, 'long').split(' ')[0]}` : ''}
             </dd>
           </div>
-          <div>
-            <dt className="t-label">Add-ons</dt>
-            <dd>{addons.length ? addons.join(', ') : 'None'}</dd>
-          </div>
+          {addons.length > 0 && (
+            <div>
+              <dt className="t-label">Add-ons</dt>
+              <dd>{addons.join(', ')}</dd>
+            </div>
+          )}
           <div>
             <dt className="t-label">Paid</dt>
             <dd className="tnum">
@@ -65,12 +67,6 @@ function BookingCard({ b, fresh }: { b: Booking; fresh: boolean }) {
               <span className="muted"> {b.covered ? '· room covered by Crunch Pass' : `· at ×${fmtMult(b.multiplier)}`}</span>
             </dd>
           </div>
-          {b.repeatWeekly && (
-            <div>
-              <dt className="t-label">Repeat</dt>
-              <dd>Every {dayLabel(b.dayOffset, 'long').split(' ')[0]}</dd>
-            </div>
-          )}
         </dl>
         <div className="bcard__actions">
           <button
@@ -98,18 +94,13 @@ function BookingCard({ b, fresh }: { b: Booking; fresh: boolean }) {
           </button>
         </div>
       </div>
-      <div className="bcard__drawing" aria-hidden="true">
-        <RoomDrawing room={room} status={w.tone === 'now' ? 'yours' : 'free'} aspect={0.95} />
-      </div>
     </motion.li>
   )
 }
 
 function CrunchPass() {
-  const { state, setPass, tier } = useDemo()
+  const { state, setPass } = useDemo()
   const { toast } = useUi()
-  const pod = roomById('solo-pod-1')
-  const threeHours = liveHourly(pod, tier.multiplier) * 3
   const until = state.passActivatedAt
     ? new Date(state.passActivatedAt + 7 * 86400000).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
     : null
@@ -127,13 +118,8 @@ function CrunchPass() {
       </p>
       <ul className="pass__list">
         <li>Lock in your rate: 100% immune to peak-hour dynamic pricing during midterms &amp; finals.</li>
-        <li>Unlimited Silent Solo Pod hours, seven days straight. Open 24/7.</li>
-        <li>Filter coffee, tea and gigabit Wi-Fi, as always.</li>
+        <li>Unlimited Silent Solo Pod hours, seven days straight.</li>
       </ul>
-      <p className="pass__math t-small">
-        Right now a 3-hour silent pod costs <strong className="tnum">{gel(threeHours)} GEL</strong> at ×{fmtMult(tier.multiplier)}.{' '}
-        With the pass: <strong>0 GEL</strong>.
-      </p>
       <div className="pass__toggle">
         <span>
           <strong>{state.passActive ? 'Pass active' : 'Activate Pass (Demo)'}</strong>

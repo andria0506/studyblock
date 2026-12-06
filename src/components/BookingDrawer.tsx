@@ -244,11 +244,11 @@ function DrawerInner({ room, mobile, onClose }: { room: Room; mobile: boolean; o
             <div className="drawer__body">
               <p className="drawer__included t-small">
                 <span className="t-label">Included</span>
-                {room.amenities.filter((a) => !/Wi-Fi/.test(a)).slice(0, 3).join(' · ')} · Gigabit Wi-Fi · free filter coffee &amp; tea
+                {room.amenities.filter((a) => !/Wi-Fi/.test(a)).slice(0, 2).join(' · ')} · Wi-Fi · free coffee &amp; tea
               </p>
 
               <fieldset className="step">
-                <legend className="t-label"><span className="step__n">01</span> Duration</legend>
+                <legend className="t-label">Duration</legend>
                 <div className="seg seg--dur">
                   {DURATIONS.map((d, i) => {
                     const p = previews[i]
@@ -272,7 +272,7 @@ function DrawerInner({ room, mobile, onClose }: { room: Room; mobile: boolean; o
               </fieldset>
 
               <fieldset className="step">
-                <legend className="t-label"><span className="step__n">02</span> Start time</legend>
+                <legend className="t-label">Start time</legend>
                 <div className="chips">
                   <button
                     type="button"
@@ -281,7 +281,7 @@ function DrawerInner({ room, mobile, onClose }: { room: Room; mobile: boolean; o
                     disabled={!canNow || duration === 'late'}
                     onClick={() => setStart('now')}
                   >
-                    {canNow && <i className="dot dot--live" />} Right Now <span className="tnum muted">{fmtMin(nowMin)}</span>
+                    Right Now <span className="tnum muted">{fmtMin(nowMin)}</span>
                   </button>
                   {slots.map((s) => (
                     <button
@@ -307,7 +307,7 @@ function DrawerInner({ room, mobile, onClose }: { room: Room; mobile: boolean; o
               </fieldset>
 
               <fieldset className="step">
-                <legend className="t-label"><span className="step__n">03</span> Add-ons</legend>
+                <legend className="t-label">Add-ons</legend>
                 <ul className="checks">
                   {ADDONS.map((a) => (
                     <li key={a.id}>
@@ -325,7 +325,7 @@ function DrawerInner({ room, mobile, onClose }: { room: Room; mobile: boolean; o
               </fieldset>
 
               <fieldset className="step">
-                <legend className="t-label"><span className="step__n">04</span> Repeat</legend>
+                <legend className="t-label">Repeat</legend>
                 <label className="check check--repeat">
                   <input type="checkbox" checked={repeat} onChange={() => setRepeat((r) => !r)} />
                   <span className="check__box" aria-hidden="true">
@@ -407,9 +407,6 @@ function DrawerInner({ room, mobile, onClose }: { room: Room; mobile: boolean; o
                 <span className="drawer__cta-total tnum">{gel(q.total)} GEL</span>
               </motion.button>
             </Magnetic>
-            <p className="drawer__hint t-label">
-              <span className="kbd">Ctrl</span> + <span className="kbd">↵</span> to confirm
-            </p>
           </div>
         )}
       </motion.div>

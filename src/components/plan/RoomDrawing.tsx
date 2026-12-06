@@ -1,9 +1,8 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import type { Rect, Room } from '../../data/seed'
-import { ROOMS } from '../../data/seed'
 import type { RoomStatus } from '../../data/store'
 import { cropAround } from './geometry'
-import { CommonAreas, RoomFurniture, Walls } from './Linework'
+import { RoomFurniture, Walls } from './Linework'
 
 const PAD = 34
 
@@ -66,12 +65,6 @@ export function RoomDrawing({
         <rect className="room-fill" x={x} y={y} width={w} height={h} />
         {status === 'busy' && <rect className="room-hatch" x={x} y={y} width={w} height={h} fill="url(#hatch-busy)" />}
         <RoomFurniture id={room.id} />
-      </g>
-      <g className="ctx">
-        {ROOMS.filter((r) => r.id !== room.id).map((r) => (
-          <RoomFurniture key={r.id} id={r.id} />
-        ))}
-        <CommonAreas />
       </g>
       <Walls />
       <rect className="room-veil" x={vb.x} y={vb.y} width={vb.w} height={vb.h} mask={`url(#${mask})`} />
