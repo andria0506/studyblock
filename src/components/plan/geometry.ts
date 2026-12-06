@@ -1,7 +1,7 @@
 /** 1:100 plan of UG Kostava Hub. 40 units = 1 m. Footprint 19.0 × 12.0 m. */
 export const M = 40
 export const FOOT = { w: 760, h: 480 }
-export const VIEWBOX = { x: -60, y: -92, w: 916, h: 650 }
+export const VIEWBOX = { x: -8, y: -8, w: 776, h: 496 }
 
 const PODS = [16, 120, 224]
 
@@ -54,14 +54,6 @@ export const WINDOWS: [number, number, number, number][] = [
   [0, 40, 0, 150],
 ]
 
-export const LABELS: Record<string, { x: number; y: number }> = {
-  'team-whiteboard-1': { x: 14, y: 166 },
-  'team-whiteboard-2': { x: 254, y: 166 },
-  'duo-booth-1': { x: 434, y: 92 },
-  'solo-pod-1': { x: 26, y: 392 },
-  'solo-pod-2': { x: 130, y: 392 },
-  'solo-pod-3': { x: 234, y: 392 },
-}
 
 /** crop the plan around a room at a target aspect ratio */
 export function cropAround(r: { x: number; y: number; w: number; h: number }, aspect: number, pad = 30) {

@@ -1,76 +1,18 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { FILTERS, useDemo, useHover, useRooms, useUi, type Filter } from '../data/store'
-import { GRID_ORDER, capacityLabel, zoneBadge } from '../data/seed'
+import { GRID_ORDER } from '../data/seed'
 import { gel } from '../data/pricing'
 import { FloorPlan, IS_FIRST_LOAD } from '../components/plan/FloorPlan'
 import { RoomDrawing } from '../components/plan/RoomDrawing'
-import { LiveClock, Odometer, StatusPill, TierPill } from '../components/ui'
-import { PricingExplainer } from '../components/chrome'
+import { Odometer, TierPill } from '../components/ui'
 import { setDrawerOrigin } from '../components/BookingDrawer'
 
 type RoomInfo = ReturnType<typeof useRooms>[number]
 
-function StatusStrip() {
-  const { scenario, tier } = useDemo()
-  return (
-    <div className="strip" data-tone={tier.tone}>
-      <div className="meter">
-        <span className="t-label">Hub right now</span>
-        <span className="meter__value">
-          <Odometer value={String(scenario.overall)} />
-          <span className="meter__unit">% full</span>
-        </span>
-        <span
-          className="meter__bar"
-          role="meter"
-          aria-valuenow={scenario.overall}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label="Hub occupancy"
-        >
-          <i style={{ transform: `scaleX(${scenario.overall / 100})` }} />
-          <b style={{ left: '40%' }} title="Above 40%: standard rate" />
-          <b style={{ left: '75%' }} title="Above 75%: peak rate" />
-        </span>
-      </div>
-      <div className="strip__price">
-        <TierPill tier={tier} />
-        <PricingExplainer />
-      </div>
-    </div>
-  )
-}
-
-function Price({ info }: { info: RoomInfo }) {
-  const { tier } = useDemo()
-  const { room, hourly, covered } = info
-  const changed = !covered && tier.multiplier !== 1
-  return (
-    <div className="price">
-      <div className="price__now">
-        <Odometer value={gel(hourly)} className={`price__num price__num--${covered ? 'pass' : tier.tone}`} />
-        <span className="price__unit">GEL/hr</span>
-      </div>
-      <div className="price__meta t-small">
-        {covered ? (
-          <span className="price__covered">Covered by Crunch Pass · was {gel(room.baseHourlyGel)}</span>
-        ) : (
-          <>
-            <span className={`price__was ${changed ? 'is-on' : ''}`} aria-hidden={!changed}>
-              {gel(room.baseHourlyGel)}
-            </span>
-            {changed && <span className="sr-only">base price {gel(room.baseHourlyGel)} GEL</span>}
-            <span>Day pass {room.dayPassGel} GEL</span>
-          </>
-        )}
-      </div>
-    </div>
-  )
-}
-
 function RoomCard({ info, index }: { info: RoomInfo; index: number }) {
-  const { room, status } = info
+  const { room, status, hourly, covered } = info
+  const { tier } = useDemo()
   const { openDrawer } = useUi()
   const { hovered, setHovered } = useHover()
   const wide = room.type === 'Team Whiteboard Room'
@@ -96,29 +38,21 @@ function RoomCard({ info, index }: { info: RoomInfo; index: number }) {
         <RoomDrawing room={room} status={status.kind} aspect={wide ? 1.3 : 1.5} />
       </button>
       <div className="room-card__body">
-        <p className="room-card__meta t-label">
-          {zoneBadge(room)} · {capacityLabel(room)}
-        </p>
-        <h3 className="room-card__name t-title">{room.name}</h3>
-        <StatusPill status={status} />
-        {status.kind !== 'yours' && status.upcoming && (
-          <span className="room-card__upcoming t-small">
-            You've booked it from {String(Math.floor(status.upcoming.startMin / 60)).padStart(2, '0')}:
-            {String(status.upcoming.startMin % 60).padStart(2, '0')}
-          </span>
-        )}
-        <p className="room-card__kit t-small">{room.amenities.slice(0, 3).join(' · ')}</p>
+        <h3 className="room-card__name t-title">{room.name.replace(' (Monitor)', '')}</h3>
+        <div className="room-card__foot">
+          <p className="price">
+            <Odometer value={gel(hourly)} className={`price__num price__num--${covered ? 'pass' : tier.tone}`} />
+            <span className="price__unit">GEL/hr</span>
+          </p>
+          <button
+            className={`btn ${status.kind === 'free' ? 'btn--primary' : 'btn--outline'}`}
+            onClick={(e) => open(e.currentTarget)}
+          >
+            {status.kind === 'free' ? 'Book' : 'Book later'}
+            <span className="arrow">→</span>
+          </button>
+        </div>
       </div>
-      <footer className="room-card__foot">
-        <Price info={info} />
-        <button
-          className={`btn ${status.kind === 'free' ? 'btn--primary' : 'btn--outline'}`}
-          onClick={(e) => open(e.currentTarget)}
-        >
-          {status.kind === 'free' ? 'Book' : status.kind === 'busy' ? 'Book later' : 'Book again'}
-          <span className="arrow">→</span>
-        </button>
-      </footer>
     </motion.li>
   )
 }
@@ -131,6 +65,7 @@ function matches(info: RoomInfo, f: Filter) {
 
 export function BookView() {
   const rooms = useRooms()
+  const { tier, scenario } = useDemo()
   const { filter, setFilter } = useUi()
   const free = rooms.filter((r) => r.status.kind === 'free').length
   const [shown, setShown] = useState(IS_FIRST_LOAD ? 0 : free)
@@ -149,10 +84,6 @@ export function BookView() {
     <>
       <section className={`hero shell ${intro ? 'is-intro' : ''}`} aria-labelledby="hero-title">
         <div className="hero__copy">
-          <p className="t-label hero__eyebrow">
-            <span>Kostava St</span>
-            <span>Live <LiveClock /></span>
-          </p>
           <h1 id="hero-title" className="hero__title">
             <span className="sr-only">{free} rooms open right now</span>
             <span className="hero__num t-giant" aria-hidden="true">
@@ -163,8 +94,10 @@ export function BookView() {
               <span className="line"><span style={{ '--i': 1 } as React.CSSProperties}>right now</span></span>
             </span>
           </h1>
-          <p className="hero__sub">of 6 at UG Kostava Hub, two minutes from campus. Coffee and tea are on us.</p>
-          <StatusStrip />
+          <p className="hero__sub">Quiet study rooms for students, two minutes from UG.</p>
+          <div className="hero__tier">
+            <TierPill tier={tier} extra={`${scenario.overall}% full`} />
+          </div>
         </div>
         <div className="hero__plan">
           <FloorPlan variant="hero" intro={intro} />
@@ -172,18 +105,12 @@ export function BookView() {
       </section>
 
       <section className="rooms shell" aria-label="Rooms">
-        <div className="rail">
-          <div className="rail__pills" role="group" aria-label="Filter rooms">
-            {FILTERS.map((f) => {
-              const n = rooms.filter((r) => matches(r, f.id)).length
-              return (
-                <button key={f.id} className="pill" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
-                  {f.label}
-                  <span className="pill__count tnum">{n}</span>
-                </button>
-              )
-            })}
-          </div>
+        <div className="rail" role="group" aria-label="Filter rooms">
+          {FILTERS.map((f) => (
+            <button key={f.id} className="pill" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
+              {f.label}
+            </button>
+          ))}
         </div>
 
         <motion.ul className="room-grid" layout>
@@ -196,7 +123,6 @@ export function BookView() {
         {visible.length === 0 && (
           <div className="empty">
             <p className="t-title">Nothing's free this minute.</p>
-            <p className="muted">Silent Pod 03 frees up at 15:00 and Whiteboard Room 02 at 15:30. Book either one for later.</p>
             <button className="btn btn--outline" onClick={() => setFilter('all')}>Show all rooms</button>
           </div>
         )}

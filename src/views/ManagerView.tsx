@@ -1,11 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
-import { SEED_REVENUE, useDemo, useHover, useRooms, useUi } from '../data/store'
-import { SCENARIOS, SCENARIO_ORDER, fmtMin, gel, getDemandTier, type ScenarioId } from '../data/pricing'
+import { useDemo } from '../data/store'
+import { SCENARIOS, SCENARIO_ORDER, gel, getDemandTier, type ScenarioId } from '../data/pricing'
 import { FloorPlan } from '../components/plan/FloorPlan'
-import { Odometer, fmtMult } from '../components/ui'
+import { Odometer } from '../components/ui'
 import { displacementMap } from '../lib/lens'
-import { setDrawerOrigin } from '../components/BookingDrawer'
 
 const PAD = 6
 
@@ -18,9 +17,6 @@ function SegLabels({ active }: { active: ScenarioId }) {
         return (
           <span key={id} className="sim__seg-inner" data-active={id === active} data-tone={t.tone}>
             <span className="sim__name">{s.name}</span>
-            <span className="sim__sub t-label tnum">
-              {s.overall}% full · {fmtMult(t.multiplier)}x
-            </span>
           </span>
         )
       })}
@@ -124,17 +120,12 @@ function DemandSimulator() {
           </svg>
         )}
       </div>
-      <p className="sim__caption t-small muted">
-        Drag the lens or tap a state. Occupancy, the multiplier and every price in the app update at once. Surge is capped at
-        1.35x, always.
-      </p>
     </div>
   )
 }
 
 function Kpis() {
   const { scenario, tier, revenue, activePasses } = useDemo()
-  const mine = revenue - SEED_REVENUE
   return (
     <dl className="kpis">
       <div className="kpi">
@@ -143,7 +134,6 @@ function Kpis() {
           <Odometer value={String(scenario.overall)} />
           <span className="kpi__unit">%</span>
         </dd>
-        <dd className="kpi__sub t-small">Quiet zone {scenario.quietZone}%</dd>
       </div>
       <div className="kpi kpi--accent" data-tone={tier.tone}>
         <dt className="t-label">Price multiplier</dt>
@@ -151,7 +141,6 @@ function Kpis() {
           <Odometer value={tier.multiplier.toFixed(2)} />
           <span className="kpi__unit">x</span>
         </dd>
-        <dd className="kpi__sub t-small">{tier.label}</dd>
       </div>
       <div className="kpi">
         <dt className="t-label">Today's revenue</dt>
@@ -159,68 +148,14 @@ function Kpis() {
           <Odometer value={gel(revenue)} />
           <span className="kpi__unit">GEL</span>
         </dd>
-        <dd className="kpi__sub t-small">{mine > 0 ? `+${gel(mine)} from this demo` : 'Updates live with every booking'}</dd>
       </div>
       <div className="kpi">
-        <dt className="t-label">Active Crunch Passes</dt>
+        <dt className="t-label">Crunch Passes</dt>
         <dd className="kpi__value">
           <Odometer value={String(activePasses)} />
         </dd>
-        <dd className="kpi__sub t-small">39 GEL each · surge-immune</dd>
       </div>
     </dl>
-  )
-}
-
-function StatusList() {
-  const rooms = useRooms()
-  const { hovered, setHovered } = useHover()
-  const { openDrawer } = useUi()
-  return (
-    <table className="slist">
-      <caption className="t-label">Room status · live</caption>
-      <thead>
-        <tr>
-          <th scope="col">Room</th>
-          <th scope="col">Status</th>
-          <th scope="col" className="num">GEL/hr</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rooms.map(({ room, status, hourly, covered }) => (
-          <tr
-            key={room.id}
-            data-hover={hovered === room.id}
-            onPointerEnter={() => setHovered(room.id)}
-            onPointerLeave={() => setHovered(null)}
-          >
-            <th scope="row">
-              <button
-                className="slist__room"
-                onClick={() => {
-                  setDrawerOrigin(null)
-                  openDrawer(room.id)
-                }}
-              >
-                <span className="t-label">{room.code}</span>
-                <span>{room.name}</span>
-              </button>
-            </th>
-            <td>
-              <span className={`chip-status chip-status--${status.kind}`}>
-                {status.kind === 'free' ? 'Free' : status.kind === 'busy' ? 'Occupied' : 'Booked by You'}
-              </span>
-              {status.kind !== 'yours' && status.upcoming && (
-                <span className="slist__next t-small">
-                  You · {fmtMin(status.upcoming.startMin)}
-                </span>
-              )}
-            </td>
-            <td className="num tnum">{covered ? 'Pass' : gel(hourly)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
   )
 }
 
@@ -228,23 +163,16 @@ export function ManagerView() {
   return (
     <section className="manager shell">
       <header className="manager__head">
-        <p className="t-label">Hub Manager · UG Kostava Hub · pilot, 6 rooms</p>
         <h1 className="t-display">
           Live pricing,
           <br />
           on stage.
         </h1>
-        <p className="manager__lede muted">
-          Yandex-style supply and demand, capped for students. Switch the demand and watch every price in the app respond.
-        </p>
       </header>
       <DemandSimulator />
       <Kpis />
       <div className="board">
-        <div className="board__plan">
-          <FloorPlan variant="board" />
-        </div>
-        <StatusList />
+        <FloorPlan variant="board" />
       </div>
     </section>
   )

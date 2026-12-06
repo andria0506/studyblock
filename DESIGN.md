@@ -3,6 +3,12 @@
 > Working title "StudyBlock". A student-only network of quiet pods and whiteboard rooms,
 > starting at **UG Kostava Hub**, 2 minutes from the University of Georgia, Tbilisi.
 
+> **Rev. 3 — presentation cut.** This is a site to present, not a working product. Every small supporting detail
+> is gone: status pills, equipment lines, day-pass and meta labels, plan annotations and measurements, the
+> legend, the price breakdown, the title block, the shortcut sheet and the easter egg. What's left are the big
+> moments: the giant numeral, the drawings, room names, big prices, the glass nav, the split-flap PIN, the
+> simulator and the closing line. Where the sections below still mention removed details, they describe Rev. 1.
+>
 > **Rev. 2 — calmer.** After review the UI was too busy, so I ran Muji's rule ("remove until it breaks")
 > again and kept the direction and the drawings. The hero now has one occupancy meter with the 40% and 75%
 > price thresholds marked, plus one price row (no perks row). The plan keeps one dimension chain and four area

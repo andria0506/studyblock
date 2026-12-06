@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
 import type { Tone } from '../data/pricing'
-import { useClockLabel, type RoomStatus } from '../data/store'
 
 /* ------------------------------------------------------------------ */
 export function useMediaQuery(q: string) {
@@ -121,43 +120,23 @@ export function Magnetic({ children, strength = 0.3, max = 8, className = '' }: 
   )
 }
 
-/** the only component that re-renders every second */
-export function LiveClock({ short = false }: { short?: boolean }) {
-  const c = useClockLabel()
-  return <span className="tnum">{short ? c.slice(0, 5) : c}</span>
-}
 
 /* ------------------------------------------------------------------ */
 export const fmtMult = (m: number) => (m === 1 ? '1.0' : String(m))
 
-export function TierPill({ tier, compact = false }: { tier: { label: string; multiplier: number; tone: Tone }; compact?: boolean }) {
+export function TierPill({ tier, extra }: { tier: { label: string; multiplier: number; tone: Tone }; extra?: string }) {
+  const label = tier.label.replace(' (Capped)', '')
   return (
     <span className={`tier tier--${tier.tone}`} data-tone={tier.tone}>
       <span className="tier__mult tnum">{fmtMult(tier.multiplier)}x</span>
-      {!compact && <span className="tier__label">{tier.label}</span>}
+      <span className="tier__label">
+        {label}
+        {extra ? ` · ${extra}` : ''}
+      </span>
     </span>
   )
 }
 
-export function StatusPill({ status }: { status: RoomStatus }) {
-  if (status.kind === 'free')
-    return (
-      <span className="status status--free">
-        <i className="dot" /> Free now · open until {status.until}
-      </span>
-    )
-  if (status.kind === 'busy')
-    return (
-      <span className="status status--busy">
-        <i className="dot" /> Busy · free at {status.at}
-      </span>
-    )
-  return (
-    <span className="status status--yours">
-      <i className="dot" /> Yours · until {status.until}
-    </span>
-  )
-}
 
 /* ------------------------------------------------------------------ */
 export function Toggle({
@@ -201,14 +180,6 @@ export function BrandMark({ size = 22 }: { size?: number }) {
   )
 }
 
-export function Check({ size = 14 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
-      <circle cx="8" cy="8" r="7.25" fill="currentColor" />
-      <path d="M4.6 8.3 L7 10.6 L11.4 5.6" fill="none" stroke="var(--paper-hi)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
 
 /** shared SVG patterns — one copy in the document */
 export function SvgDefs() {
@@ -223,7 +194,3 @@ export function SvgDefs() {
   )
 }
 
-/** first-session flag that never flips during this page's life */
-export function useOnce(flag: boolean) {
-  return useRef(flag).current
-}

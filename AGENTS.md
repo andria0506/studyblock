@@ -20,7 +20,8 @@ IBM Plex Mono via Fontsource) so the demo works offline. No CSS framework — pl
 - `DESIGN.md` — approved design brief (palette, type, motion tokens, glass rules). Follow it for new UI.
 
 ## Rules learned
-- Liquid Glass only on the control layer (nav/dock, toasts, popovers, simulator thumb, pressed toggle knob).
+- Presentation cut (DESIGN.md Rev. 3): no small supporting text. Don't add labels, chips, annotations or breakdowns back.
+- Liquid Glass only on the control layer (nav/dock, toasts, simulator thumb, pressed toggle knob).
   Never on cards/drawer/sections. Regular variant only.
 - Status colours mean status only: emerald = free/off-peak, amber = busy/peak, ink = yours.
 - Beware CSS specificity: `.plan-legend span` and similar descendant rules override single-class `display` rules.

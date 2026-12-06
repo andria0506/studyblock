@@ -6,7 +6,7 @@ import { BookView } from './views/BookView'
 import { BookingsView } from './views/BookingsView'
 import { ManagerView } from './views/ManagerView'
 import { BookingDrawer, setDrawerOrigin } from './components/BookingDrawer'
-import { Footer, GlassNav, ShortcutSheet, Toasts, TopBar } from './components/chrome'
+import { Footer, GlassNav, Toasts, TopBar } from './components/chrome'
 import { SvgDefs } from './components/ui'
 
 let lenis: Lenis | null = null
@@ -41,7 +41,6 @@ function useShortcuts() {
       if (k === '1') ui.setView('book')
       else if (k === '2') ui.setView('bookings')
       else if (k === '3') ui.setView('manager')
-      else if (k === '?') ui.setShortcuts(!ui.shortcuts.open)
       else if (k === 'f' && ui.view === 'book') {
         const i = FILTERS.findIndex((f) => f.id === ui.filter)
         ui.setFilter(FILTERS[(i + 1) % FILTERS.length].id)
@@ -109,7 +108,6 @@ function Shell() {
       <Footer />
       <BookingDrawer />
       <Toasts />
-      <ShortcutSheet />
     </>
   )
 }

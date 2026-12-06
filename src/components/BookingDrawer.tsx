@@ -1,14 +1,11 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useDragControls, useReducedMotion } from 'motion/react'
-import { dayLabel, useDemo, useNowMin, useRooms, useUi, type Booking } from '../data/store'
-import { HUB, roomById, zoneBadge, type Room } from '../data/seed'
-import {
-  ADDONS, DURATIONS, SLOTS, fmtMin, gel, quote, toMin,
-  type AddonId, type DurationKey,
-} from '../data/pricing'
+import { useDemo, useNowMin, useRooms, useUi, type Booking } from '../data/store'
+import { roomById, type Room } from '../data/seed'
+import { ADDONS, DURATIONS, SLOTS, fmtMin, gel, quote, toMin, type AddonId, type DurationKey } from '../data/pricing'
 import { RoomDrawing } from './plan/RoomDrawing'
-import { LiveClock, Magnetic, SplitFlap, StatusPill, fmtMult, useMediaQuery } from './ui'
+import { Magnetic, SplitFlap, useMediaQuery } from './ui'
 
 /* the card drawing that was clicked — the drawer's drawing flies out of it */
 let origin: DOMRect | null = null
@@ -16,8 +13,9 @@ export const setDrawerOrigin = (r: DOMRect | null) => {
   origin = r
 }
 
-const DRAWER_W = 500
+const DRAWER_W = 480
 const DRAWING_ASPECT = 1.9
+const SHORT_ADDON: Record<AddonId, string> = { monitor: '+2', adapter: 'Free', locker: '+1' }
 
 export function BookingDrawer() {
   const { drawerRoom, closeDrawer } = useUi()
@@ -54,9 +52,22 @@ function Flyer({ room, status, from, to, onDone }: { room: Room; status: string;
   )
 }
 
+function Check({ checked, onChange, label, note }: { checked: boolean; onChange: () => void; label: string; note?: string }) {
+  return (
+    <label className="check">
+      <input type="checkbox" checked={checked} onChange={onChange} />
+      <span className="check__box" aria-hidden="true">
+        <svg viewBox="0 0 12 12"><path d="M2.5 6.2 L5 8.6 L9.6 3.6" pathLength={1} /></svg>
+      </span>
+      <span className="check__label">{label}</span>
+      {note && <span className="check__price tnum">{note}</span>}
+    </label>
+  )
+}
+
 function DrawerInner({ room, mobile, onClose }: { room: Room; mobile: boolean; onClose: () => void }) {
-  const { tier, state, book, rebookNextWeek } = useDemo()
-  const { setView, toast } = useUi()
+  const { tier, state, book } = useDemo()
+  const { setView } = useUi()
   const info = useRooms().find((r) => r.room.id === room.id)!
   const nowMin = useNowMin()
   const reduce = useReducedMotion()
@@ -81,14 +92,9 @@ function DrawerInner({ room, mobile, onClose }: { room: Room; mobile: boolean; o
 
   const effStart = duration === 'late' ? '22:00' : start
   const q = quote(room, tier.multiplier, duration, addons, state.passActive)
-  const previews = useMemo(
-    () => DURATIONS.map((d) => quote(room, tier.multiplier, d.key, [], state.passActive)),
-    [room, tier.multiplier, state.passActive],
-  )
   const startMin = effStart === 'now' ? nowMin : toMin(effStart)
   const endMin = duration === 'day' ? 23 * 60 + 59 : duration === 'late' ? 30 * 60 : startMin + q.hours * 60
-  const startInvalid = effStart !== 'now' && slots.find((s) => s.label === effStart)?.disabled
-  const nowInvalid = effStart === 'now' && !canNow
+  const invalid = (effStart === 'now' && !canNow) || (effStart !== 'now' && !!slots.find((s) => s.label === effStart)?.disabled)
 
   /* fly the clicked card's drawing into the drawer header (desktop) */
   useLayoutEffect(() => {
@@ -96,8 +102,7 @@ function DrawerInner({ room, mobile, onClose }: { room: Room; mobile: boolean; o
     const el = drawingRef.current
     if (!el || !origin || mobile || reduce) return
     const finalLeft = window.innerWidth - Math.min(DRAWER_W, window.innerWidth)
-    const to = new DOMRect(finalLeft + el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight)
-    setFlight({ from: origin, to })
+    setFlight({ from: origin, to: new DOMRect(finalLeft + el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight) })
     setLanded(false)
     origin = null
   }, [mobile, reduce])
@@ -113,25 +118,26 @@ function DrawerInner({ room, mobile, onClose }: { room: Room; mobile: boolean; o
   }, [])
 
   const confirm = () => {
-    if (done || startInvalid || nowInvalid) return
+    if (done || invalid) return
     setDip(true)
     setTimeout(() => {
-      const b = book({
-        roomId: room.id,
-        dayOffset: 0,
-        startMin,
-        endMin,
-        duration,
-        addons,
-        repeatWeekly: repeat,
-        roomTotal: q.roomCost - q.passCredit,
-        addonsTotal: q.addonsCost,
-        total: q.total,
-        multiplier: tier.multiplier,
-        covered: q.covered,
-      })
+      setDone(
+        book({
+          roomId: room.id,
+          dayOffset: 0,
+          startMin,
+          endMin,
+          duration,
+          addons,
+          repeatWeekly: repeat,
+          roomTotal: q.roomCost - q.passCredit,
+          addonsTotal: q.addonsCost,
+          total: q.total,
+          multiplier: tier.multiplier,
+          covered: q.covered,
+        }),
+      )
       setDip(false)
-      setDone(b)
       panelRef.current?.querySelector('[data-lenis-prevent]')?.scrollTo({ top: 0 })
     }, reduce ? 0 : 90)
   }
@@ -145,7 +151,7 @@ function DrawerInner({ room, mobile, onClose }: { room: Room; mobile: boolean; o
         e.preventDefault()
         confirm()
       } else if (e.key === 'Tab' && panelRef.current) {
-        const f = panelRef.current.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), [tabindex="0"]')
+        const f = panelRef.current.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)')
         if (!f.length) return
         const first = f[0]
         const last = f[f.length - 1]
@@ -212,76 +218,72 @@ function DrawerInner({ room, mobile, onClose }: { room: Room; mobile: boolean; o
         <div className="drawer__scroll" data-lenis-prevent>
           <header className="drawer__head" onPointerDown={(e) => mobile && dragControls.start(e)}>
             <div className="drawer__topline">
-              <p className="t-label">
-                {room.code} · {zoneBadge(room)} · {HUB.address}
-              </p>
+              <h2 id="drawer-title" className="drawer__title">{room.name.replace(' (Monitor)', '')}</h2>
               <button className="drawer__close" onClick={onClose} aria-label="Close">
-                <span className="kbd">Esc</span>
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                  <path d="M2 2 L12 12 M12 2 L2 12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                </svg>
               </button>
             </div>
-            <h2 id="drawer-title" className="drawer__title">{room.name}</h2>
-            {!done && <StatusPill status={info.status} />}
             <div ref={drawingRef} className="drawer__drawing" style={{ opacity: landed ? 1 : 0 }}>
               <RoomDrawing room={room} status={done ? 'yours' : statusKind} aspect={DRAWING_ASPECT} />
             </div>
           </header>
 
           {done ? (
-            <Confirmation
-              booking={done}
-              room={room}
-              onBookings={() => {
-                onClose()
-                setView('bookings')
-              }}
-              onRebook={() => {
-                const b = rebookNextWeek(done.id)
-                if (b) toast({ title: `Rebooked · ${b.code}`, sub: `${room.name} · ${dayLabel(7)} · ${fmtMin(b.startMin)}` })
-              }}
-              onClose={onClose}
-            />
+            <motion.div
+              className="done"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } }}
+            >
+              <p className="done__title">You're in.</p>
+              <SplitFlap text={done.code} delay={180} />
+              <p className="done__when tnum">
+                Today · {fmtMin(done.startMin)}–{fmtMin(done.endMin)}
+              </p>
+              <div className="done__actions">
+                <button
+                  className="btn btn--primary"
+                  onClick={() => {
+                    onClose()
+                    setView('bookings')
+                  }}
+                >
+                  My bookings <span className="arrow">→</span>
+                </button>
+                <button className="btn btn--ghost" onClick={onClose}>Done</button>
+              </div>
+            </motion.div>
           ) : (
             <div className="drawer__body">
-              <p className="drawer__included t-small">
-                <span className="t-label">Included</span>
-                {room.amenities.filter((a) => !/Wi-Fi/.test(a)).slice(0, 2).join(' · ')} · Wi-Fi · free coffee &amp; tea
-              </p>
-
               <fieldset className="step">
                 <legend className="t-label">Duration</legend>
                 <div className="seg seg--dur">
-                  {DURATIONS.map((d, i) => {
-                    const p = previews[i]
-                    return (
-                      <button
-                        key={d.key}
-                        type="button"
-                        className="seg__opt"
-                        aria-pressed={duration === d.key}
-                        onClick={() => setDuration(d.key)}
-                      >
-                        <span className="seg__label">{d.label}</span>
-                        <span className="seg__sub tnum">
-                          {p.covered ? 'Pass' : `${gel(p.roomCost)} GEL`}
-                          {d.sub ? ` · ${d.sub}` : ''}
-                        </span>
-                      </button>
-                    )
-                  })}
+                  {DURATIONS.map((d) => (
+                    <button
+                      key={d.key}
+                      type="button"
+                      className="seg__opt"
+                      aria-pressed={duration === d.key}
+                      onClick={() => setDuration(d.key)}
+                    >
+                      {d.key === 'late' ? 'Late Night' : d.label}
+                    </button>
+                  ))}
                 </div>
               </fieldset>
 
               <fieldset className="step">
-                <legend className="t-label">Start time</legend>
+                <legend className="t-label">Start</legend>
                 <div className="chips">
                   <button
                     type="button"
-                    className="chip chip--now"
+                    className="chip"
                     aria-pressed={effStart === 'now'}
                     disabled={!canNow || duration === 'late'}
                     onClick={() => setStart('now')}
                   >
-                    Right Now <span className="tnum muted">{fmtMin(nowMin)}</span>
+                    Now
                   </button>
                   {slots.map((s) => (
                     <button
@@ -296,114 +298,38 @@ function DrawerInner({ room, mobile, onClose }: { room: Room; mobile: boolean; o
                     </button>
                   ))}
                 </div>
-                {duration === 'late' ? (
-                  <p className="step__note t-small">Late-Night Pass always runs 22:00–06:00. Flat price, no surge.</p>
-                ) : !canNow ? (
-                  <p className="step__note t-small">
-                    {statusKind === 'yours' ? 'You already have this room until' : 'Occupied until'}{' '}
-                    {statusKind === 'busy' ? info.status.at : fmtMin(blockedUntil)}. Pick a later start.
-                  </p>
-                ) : null}
               </fieldset>
 
               <fieldset className="step">
-                <legend className="t-label">Add-ons</legend>
-                <ul className="checks">
+                <legend className="t-label">Extras</legend>
+                <div className="checks">
                   {ADDONS.map((a) => (
-                    <li key={a.id}>
-                      <label className="check">
-                        <input type="checkbox" checked={addons.includes(a.id)} onChange={() => toggleAddon(a.id)} />
-                        <span className="check__box" aria-hidden="true">
-                          <svg viewBox="0 0 12 12"><path d="M2.5 6.2 L5 8.6 L9.6 3.6" pathLength={1} /></svg>
-                        </span>
-                        <span className="check__label">{a.label}</span>
-                        <span className="check__price tnum">{a.note}</span>
-                      </label>
-                    </li>
+                    <Check
+                      key={a.id}
+                      checked={addons.includes(a.id)}
+                      onChange={() => toggleAddon(a.id)}
+                      label={a.label.replace('Extra 24" USB-C Monitor', 'Extra monitor').replace('HDMI / USB-C Adapter Kit', 'Adapter kit')}
+                      note={SHORT_ADDON[a.id]}
+                    />
                   ))}
-                </ul>
-              </fieldset>
-
-              <fieldset className="step">
-                <legend className="t-label">Repeat</legend>
-                <label className="check check--repeat">
-                  <input type="checkbox" checked={repeat} onChange={() => setRepeat((r) => !r)} />
-                  <span className="check__box" aria-hidden="true">
-                    <svg viewBox="0 0 12 12"><path d="M2.5 6.2 L5 8.6 L9.6 3.6" pathLength={1} /></svg>
-                  </span>
-                  <span className="check__label">
-                    Repeat every week, same room &amp; time
-                    <span className="muted t-small">For clubs and project teams. Skip any week.</span>
-                  </span>
-                </label>
-              </fieldset>
-
-              <div className="breakdown" aria-live="polite">
-                {q.flat ? (
-                  <div className="bd-row">
-                    <span>{duration === 'day' ? 'Full Day pass' : 'Late-Night pass'} · flat, no surge</span>
-                    <span className="tnum">{gel(q.roomCost)}</span>
-                  </div>
-                ) : (
-                  <>
-                    <div className="bd-row">
-                      <span>
-                        Base rate {gel(room.baseHourlyGel)} GEL/hr × {q.hours} h
-                      </span>
-                      <span className="tnum">{gel(q.baseCost)}</span>
-                    </div>
-                    <div className={`bd-row bd-row--${tier.tone}`}>
-                      <span>
-                        Live demand · {tier.label} ×{fmtMult(tier.multiplier)}
-                      </span>
-                      <span className="tnum">
-                        {q.demandDelta > 0 ? '+' : q.demandDelta < 0 ? '−' : '±'}
-                        {gel(Math.abs(q.demandDelta))}
-                      </span>
-                    </div>
-                  </>
-                )}
-                {q.covered && (
-                  <div className="bd-row bd-row--pass">
-                    <span>Exam Crunch Pass · silent pods covered</span>
-                    <span className="tnum">−{gel(q.passCredit)}</span>
-                  </div>
-                )}
-                {addons.map((id) => {
-                  const a = ADDONS.find((x) => x.id === id)!
-                  return (
-                    <div key={id} className="bd-row">
-                      <span>{a.label}{a.price === 0 ? ' · deposit at desk' : ''}</span>
-                      <span className="tnum">+{gel(a.price)}</span>
-                    </div>
-                  )
-                })}
-                <div className="bd-total">
-                  <span>Total</span>
-                  <span className="tnum">
-                    {gel(q.total)} <small>GEL</small>
-                  </span>
+                  <Check checked={repeat} onChange={() => setRepeat((r) => !r)} label="Repeat every week" />
                 </div>
-              </div>
+              </fieldset>
             </div>
           )}
         </div>
 
         {!done && (
           <div className="drawer__foot">
-            <p className="drawer__when t-small tnum">
-              {dayLabel(0)} · {effStart === 'now' ? `now (${fmtMin(nowMin)})` : effStart}–{fmtMin(endMin)}
-              {repeat ? ' · weekly' : ''}
-            </p>
             <Magnetic className="drawer__cta-wrap" max={5}>
               <motion.button
                 className="btn btn--primary btn--lg drawer__cta"
                 onClick={confirm}
-                disabled={!!startInvalid || nowInvalid}
+                disabled={invalid}
                 animate={dip ? { scale: 0.96, y: 2 } : { scale: 1, y: 0 }}
                 transition={{ type: 'spring', stiffness: 700, damping: 30 }}
               >
-                <span>Confirm Booking (Demo)</span>
+                <span>Confirm booking</span>
                 <span className="drawer__cta-total tnum">{gel(q.total)} GEL</span>
               </motion.button>
             </Magnetic>
@@ -423,82 +349,5 @@ function DrawerInner({ room, mobile, onClose }: { room: Room; mobile: boolean; o
         />
       )}
     </>
-  )
-}
-
-function Confirmation({
-  booking,
-  room,
-  onBookings,
-  onRebook,
-  onClose,
-}: {
-  booking: Booking
-  room: Room
-  onBookings: () => void
-  onRebook: () => void
-  onClose: () => void
-}) {
-  const [rebooked, setRebooked] = useState(false)
-  const addons = booking.addons.map((id) => ADDONS.find((a) => a.id === id)!.label)
-  return (
-    <motion.div
-      className="done"
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } }}
-    >
-      <p className="t-label done__eyebrow">
-        <i className="dot" /> Booking confirmed · <LiveClock short />
-      </p>
-      <p className="done__title">You're in.</p>
-      <div className="done__pin">
-        <span className="t-label">Entry PIN</span>
-        <SplitFlap text={booking.code} delay={180} />
-      </div>
-      <dl className="done__facts">
-        <div>
-          <dt className="t-label">When</dt>
-          <dd className="tnum">
-            {dayLabel(0)} · {fmtMin(booking.startMin)}–{fmtMin(booking.endMin)}
-            {booking.repeatWeekly ? ' · every week' : ''}
-          </dd>
-        </div>
-        <div>
-          <dt className="t-label">Where</dt>
-          <dd>{room.name} · {HUB.address}</dd>
-        </div>
-        {addons.length > 0 && (
-          <div>
-            <dt className="t-label">Add-ons</dt>
-            <dd>{addons.join(', ')}</dd>
-          </div>
-        )}
-        <div>
-          <dt className="t-label">Paid</dt>
-          <dd className="tnum">
-            {gel(booking.total)} GEL{booking.covered ? ' · room covered by Crunch Pass' : ` · at ×${fmtMult(booking.multiplier)}`}
-          </dd>
-        </div>
-      </dl>
-      <p className="done__note t-small muted">
-        Show the PIN at the door or type it on the keypad. Filter coffee and tea are in the pantry, on the house.
-      </p>
-      <div className="done__actions">
-        <button className="btn btn--primary" onClick={onBookings}>
-          See my bookings <span className="arrow">→</span>
-        </button>
-        <button
-          className="btn btn--outline"
-          disabled={rebooked}
-          onClick={() => {
-            onRebook()
-            setRebooked(true)
-          }}
-        >
-          {rebooked ? 'Next week booked' : 'Rebook same time next week'}
-        </button>
-        <button className="btn btn--ghost" onClick={onClose}>Done</button>
-      </div>
-    </motion.div>
   )
 }

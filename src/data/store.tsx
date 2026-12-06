@@ -85,7 +85,6 @@ function reducer(s: DemoState, a: Action): DemoState {
 /* ------------------------------------------------------------------ */
 
 const CLOCK_ORIGIN_S = 13 * 3600 + 42 * 60
-const SecondsCtx = createContext(CLOCK_ORIGIN_S)
 const MinuteCtx = createContext(Math.floor(CLOCK_ORIGIN_S / 60))
 
 function ClockProvider({ start, children }: { start: number; children: ReactNode }) {
@@ -97,19 +96,10 @@ function ClockProvider({ start, children }: { start: number; children: ReactNode
     return () => clearInterval(t)
   }, [calc])
   const minute = Math.floor(secs / 60)
-  return (
-    <SecondsCtx.Provider value={secs}>
-      <MinuteCtx.Provider value={minute}>{children}</MinuteCtx.Provider>
-    </SecondsCtx.Provider>
-  )
+  return <MinuteCtx.Provider value={minute}>{children}</MinuteCtx.Provider>
 }
 
 export const useNowMin = () => useContext(MinuteCtx)
-export function useClockLabel() {
-  const s = useContext(SecondsCtx) % 86400
-  const p = (n: number) => String(n).padStart(2, '0')
-  return `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`
-}
 
 /* ------------------------------------------------------------------ */
 /* Derived helpers                                                    */
@@ -253,7 +243,7 @@ export const FILTERS: { id: Filter; label: string }[] = [
   { id: 'Team Whiteboard Room', label: 'Team Whiteboard Room' },
 ]
 
-export interface Toast { id: number; title: string; sub?: string; tone?: 'ink' | 'emerald' | 'amber' }
+export interface Toast { id: number; title: string; tone?: 'ink' | 'emerald' | 'amber' }
 
 interface UiApi {
   view: View
@@ -265,8 +255,6 @@ interface UiApi {
   closeDrawer: () => void
   toasts: Toast[]
   toast: (t: Omit<Toast, 'id'>) => void
-  shortcuts: { open: boolean; origin: { x: number; y: number } | null }
-  setShortcuts: (open: boolean, origin?: { x: number; y: number } | null) => void
 }
 
 const UiCtx = createContext<UiApi | null>(null)
@@ -286,7 +274,6 @@ export function UiProvider({ children }: { children: ReactNode }) {
   const [drawerRoom, setDrawerRoom] = useState<string | null>(null)
   const [toasts, setToasts] = useState<Toast[]>([])
   const [hovered, setHovered] = useState<string | null>(null)
-  const [shortcuts, setShortcutsState] = useState<UiApi['shortcuts']>({ open: false, origin: null })
   const tid = useRef(0)
 
   useEffect(() => {
@@ -313,9 +300,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
       setToasts((ts) => [...ts.slice(-2), { ...t, id }])
       setTimeout(() => setToasts((ts) => ts.filter((x) => x.id !== id)), 3400)
     },
-    shortcuts,
-    setShortcuts: (open, origin = null) => setShortcutsState({ open, origin }),
-  }), [view, filter, drawerRoom, toasts, shortcuts])
+  }), [view, filter, drawerRoom, toasts])
 
   const hover = useMemo(() => ({ hovered, setHovered }), [hovered])
 

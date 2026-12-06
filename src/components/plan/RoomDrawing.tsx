@@ -4,7 +4,7 @@ import type { RoomStatus } from '../../data/store'
 import { cropAround } from './geometry'
 import { RoomFurniture, Walls } from './Linework'
 
-const PAD = 34
+const PAD = 26
 
 /** one drawing scale for every crop, so a team room really reads bigger than a pod */
 function fixedCrop(r: Rect, box: { w: number; h: number }, scale: number) {
@@ -46,7 +46,6 @@ export function RoomDrawing({
   const vb = box ? fixedCrop(room.rect, box, scale) : cropAround(room.rect, aspect, PAD)
   const mask = 'veil-' + useId().replace(/[^a-zA-Z0-9]/g, '')
   const { x, y, w, h } = room.rect
-  const tick = (px: number, py: number) => `M${px - 4} ${py + 4} L${px + 4} ${py - 4}`
   return (
     <svg
       ref={ref}
@@ -68,16 +67,6 @@ export function RoomDrawing({
       </g>
       <Walls />
       <rect className="room-veil" x={vb.x} y={vb.y} width={vb.w} height={vb.h} mask={`url(#${mask})`} />
-      <g className="drawing-dims">
-        <line x1={x} y1={y - 16} x2={x + w} y2={y - 16} />
-        <path d={`${tick(x, y - 16)} ${tick(x + w, y - 16)}`} />
-        <text x={x + w / 2} y={y - 21} textAnchor="middle">{(w / 40).toFixed(2)} M</text>
-        <line x1={x - 16} y1={y} x2={x - 16} y2={y + h} />
-        <path d={`${tick(x - 16, y)} ${tick(x - 16, y + h)}`} />
-        <text x={x - 21} y={y + h / 2} textAnchor="middle" transform={`rotate(-90 ${x - 21} ${y + h / 2})`}>
-          {(h / 40).toFixed(2)}
-        </text>
-      </g>
     </svg>
   )
 }
