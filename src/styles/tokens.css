@@ -1,0 +1,76 @@
+:root {
+  /* Palette — drafting paper, ink, two signals */
+  --paper: #efebe3;
+  --paper-hi: #f7f5f0;
+  --paper-lo: #e6e1d6;
+  --ink: #1b1a17;
+  --ink-80: #34322d;
+  --ink-60: #5f5b52;
+  --ink-40: #8e897e;
+  --rule: #d6d0c4;
+  --rule-strong: #bdb5a6;
+
+  --emerald: #0f6e4e;
+  --emerald-wash: #d5e6da;
+  --emerald-line: #8fbfa5;
+  --amber: #a24c06;
+  --amber-wash: #f3dfc2;
+  --amber-line: #d9ab72;
+  --slate: #3a4a5e;
+  --slate-wash: #dde2e8;
+  --slate-line: #a9b4c2;
+
+  /* Type */
+  --font-sans: 'Archivo Variable', 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+  --fs-giant: clamp(6.5rem, 2rem + 15vw, 17rem);
+  --fs-display: clamp(2.5rem, 1.6rem + 3.2vw, 4.5rem);
+  --fs-price: clamp(1.9rem, 1.5rem + 1.2vw, 2.6rem);
+  --fs-title: 1.25rem;
+  --fs-body: 0.9375rem;
+  --fs-small: 0.8125rem;
+  --fs-label: 0.6875rem;
+
+  /* Space — 4/8 scale */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 128px;
+
+  --pad-x: clamp(16px, 3.4vw, 48px);
+  --gutter: clamp(16px, 2.2vw, 32px);
+  --max-w: 1440px;
+
+  /* Shape — deliberately not uniform */
+  --r-card: 4px;
+  --r-control: 10px;
+  --r-sheet: 20px;
+  --r-pill: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --t-micro: 140ms;
+  --t-hover: 220ms;
+  --t-ui: 280ms;
+  --t-reveal: 720ms;
+  --t-peak: 1400ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-micro: 0ms;
+    --t-hover: 0ms;
+    --t-ui: 0ms;
+    --t-reveal: 0ms;
+    --t-peak: 0ms;
+  }
+}

@@ -1,0 +1,146 @@
+/* ---------- 1:100 floor plan ---------- */
+.plan { position: relative; margin: 0; }
+.plan svg { width: 100%; height: auto; overflow: visible; touch-action: manipulation; }
+
+.wall { fill: none; stroke: var(--ink); stroke-linecap: square; }
+.wall--ext { stroke-width: 8; }
+.wall--int { stroke-width: 4; }
+.wall--acoustic { stroke-width: 5; }
+.plan-window line { stroke: var(--ink); stroke-width: 1; }
+.door { fill: none; stroke: var(--ink-60); stroke-width: 1; }
+
+.fx { fill: var(--paper-hi); stroke: var(--ink-60); stroke-width: 1; }
+.fx-solid { fill: var(--ink-60); }
+.fx-board { stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; }
+.fx-screen { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.fx-dash { stroke: var(--ink-40); stroke-width: 1; stroke-dasharray: 3 4; }
+
+.plan-note { font: 500 7.5px var(--font-mono); letter-spacing: 0.08em; fill: var(--ink-40); }
+.plan-area { font: 500 9px var(--font-mono); letter-spacing: 0.14em; fill: var(--ink-60); }
+
+.plan-walls, .plan-anno, .plan-common, .plan-cross, .room-dims { pointer-events: none; }
+.plan-coffee { pointer-events: auto; cursor: pointer; }
+.plan-coffee:hover .fx-solid { fill: var(--ink); }
+
+/* status fills */
+.room-fill { fill: var(--paper-hi); transition: fill var(--t-ui) var(--ease-out); }
+.plan-room[data-status='free'] .room-fill { fill: var(--emerald-wash); }
+.plan-room[data-status='busy'] .room-fill { fill: var(--amber-wash); }
+.plan-room[data-status='yours'] .room-fill { fill: var(--ink); }
+.plan-room[data-status='yours'] .fx { fill: none; stroke: rgb(247 245 240 / 0.42); }
+.plan-room[data-status='yours'] .fx-board,
+.plan-room[data-status='yours'] .fx-screen { stroke: rgb(247 245 240 / 0.85); }
+.plan-room[data-status='yours'] .plan-note { fill: rgb(247 245 240 / 0.6); }
+
+.plan-rooms .plan-room { cursor: pointer; outline: none; }
+.room-outline { fill: none; stroke: transparent; stroke-width: 2.5; transition: stroke var(--t-micro) var(--ease-out); }
+.plan-rooms .plan-room[data-hover='true'] .room-outline { stroke: var(--ink); }
+.plan-rooms .plan-room[data-status='yours'][data-hover='true'] .room-outline { stroke: var(--paper-hi); }
+.plan-rooms .plan-room:focus-visible .room-outline { stroke: var(--ink); stroke-dasharray: 5 4; }
+
+.room-label .code { font: 600 11px var(--font-mono); letter-spacing: 0.06em; fill: var(--ink); }
+.room-label .price {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-stretch: 112%;
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink-80);
+  animation: plan-fade var(--t-ui) var(--ease-out);
+}
+.plan-room[data-status='free'] .room-label .price { fill: var(--emerald); }
+.plan-room[data-status='busy'] .room-label .price { fill: var(--amber); }
+.plan-room[data-status='yours'] .room-label text { fill: var(--paper-hi); }
+@keyframes plan-fade { from { opacity: 0; } }
+
+.room-dims line, .room-dims path { stroke: var(--ink); stroke-width: 0.75; fill: none; }
+.room-dims text {
+  font: 600 8.5px var(--font-mono);
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--paper-hi);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  animation: plan-fade var(--t-micro) var(--ease-out);
+}
+.plan-room[data-status='yours'] .room-dims line,
+.plan-room[data-status='yours'] .room-dims path { stroke: var(--paper-hi); }
+.plan-room[data-status='yours'] .room-dims text { fill: var(--paper-hi); stroke: var(--ink); }
+
+/* annotations */
+.plan-anno .dim line { stroke: var(--ink-60); stroke-width: 0.75; }
+.plan-anno .dim line.ext { stroke: var(--ink-40); stroke-width: 0.5; }
+.plan-anno .dim path { stroke: var(--ink); stroke-width: 1.1; }
+.plan-anno text { font: 500 9px var(--font-mono); letter-spacing: 0.06em; fill: var(--ink-60); }
+.plan-anno .north circle { fill: none; stroke: var(--ink-60); stroke-width: 0.75; }
+.plan-anno .north path { fill: var(--ink); }
+.plan-anno .north text { fill: var(--ink); font-weight: 600; }
+.plan-anno .entry path { fill: none; stroke: var(--ink); stroke-width: 1.25; }
+.plan-anno .entry text { fill: var(--ink); }
+.plan-anno .scale rect { fill: none; stroke: var(--ink); stroke-width: 1; }
+.plan-anno .scale rect.on { fill: var(--ink); }
+
+.plan-cross { opacity: 0; transition: opacity var(--t-micro) var(--ease-out); }
+.plan-cross line { stroke: var(--ink); stroke-width: 0.5; stroke-dasharray: 2 3; }
+.plan-cross text {
+  font: 500 8.5px var(--font-mono);
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 4px;
+}
+.plan--hero svg:hover { cursor: crosshair; }
+.plan--hero .plan-room { cursor: pointer; }
+
+/* easter egg — steam */
+.plan-steam path { fill: none; stroke: var(--ink-60); stroke-width: 1.2; stroke-linecap: round; opacity: 0; }
+.plan-steam.is-brewing path { animation: steam 2.4s var(--ease-out) forwards; }
+.plan-steam.is-brewing path:nth-child(2) { animation-delay: 0.18s; }
+.plan-steam.is-brewing path:nth-child(3) { animation-delay: 0.36s; }
+@keyframes steam {
+  0% { opacity: 0; transform: translateY(8px); }
+  30% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(-16px); }
+}
+
+/* legend */
+.plan-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-5);
+  margin-top: var(--s-4);
+  padding-left: calc(60 / 916 * 100%);
+}
+.plan--hero .plan-legend { padding-right: var(--pad-x); }
+.plan-legend span { display: inline-flex; align-items: center; gap: var(--s-2); }
+.plan-legend .plan-legend__hint { margin-left: auto; color: var(--ink-40); }
+.plan-legend .hint-touch { display: none; }
+@media (pointer: coarse) {
+  .plan-legend .hint-fine { display: none; }
+  .plan-legend .hint-touch { display: inline; }
+}
+.sw { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--ink-60); }
+.sw--free { background: var(--emerald-wash); }
+.sw--busy { background: var(--amber-wash) repeating-linear-gradient(-45deg, transparent 0 3px, var(--amber-line) 3px 4px); }
+.sw--yours { background: var(--ink); border-color: var(--ink); }
+
+/* room drawing (crop of the plan inside cards & drawer) */
+.room-drawing { width: 100%; height: 100%; display: block; }
+.room-drawing .room-veil { fill: var(--paper-hi); opacity: 0.74; }
+.room-drawing .drawing-dims line,
+.room-drawing .drawing-dims path { stroke: var(--ink); stroke-width: 0.9; fill: none; }
+.room-drawing .drawing-dims text { font: 600 9px var(--font-mono); letter-spacing: 0.06em; fill: var(--ink); }
+.room-drawing .plan-steam { display: none; }
+
+@media (max-width: 760px) {
+  .plan--hero .plan-note,
+  .plan--hero .plan-area,
+  .plan--hero .room-label .price,
+  .plan--hero .plan-anno .dim text,
+  .plan--hero .plan-anno .scale text,
+  .plan--hero .plan-anno .entry text { display: none; }
+  .plan--hero .room-label .code { font-size: 19px; }
+  .plan-legend { padding-left: 0; gap: var(--s-2) var(--s-4); }
+  .plan-cross { display: none; }
+}
